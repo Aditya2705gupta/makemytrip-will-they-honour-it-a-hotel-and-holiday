@@ -1,0 +1,7 @@
+feature,coef_per_sd,sd,odds_ratio_per_sd
+log_past_rate,0.59,0.5225,1.804
+log_past_bookings,-0.1225,1.4989,0.8847
+paid_after_checkin,0.3038,0.3227,1.355
+homestay,0.135,0.3621,1.1446
+holiday_vendor,0.1042,0.3135,1.1099
+new_listing,0.1448,0.4249,1.1558

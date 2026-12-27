@@ -4,26 +4,149 @@
   <meta charset="utf-8">
   <title>Will they honour it: a hotel and holiday supplier scorecard for check-in and on-trip failures</title>
   <style>
-    @page { margin: 18mm; }
+    @page { size: A4; margin: 18mm; }
     body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
-    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
-    .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
+    h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 6px; }
+    h2 { font: 700 13pt Helvetica, Arial, sans-serif; margin: 22px 0 6px; }
+    .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #555; }
+    .big { font: 700 30pt Helvetica, Arial, sans-serif; color: #b3112e; margin: 10px 0 0; }
+    .big small { display: block; font: 10pt Helvetica, Arial, sans-serif; color: #444; }
+    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; margin: 6px 0; }
     th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     img { max-width: 100%; }
+    .page { page-break-after: always; }
+    ul, ol { padding-left: 20px; } li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
-  <h1>Will they honour it: a hotel and holiday supplier scorecard for check-in and on-trip failures</h1>
-  <p class="sub">An independent project on MakeMyTrip by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
-  <p class="note">Not affiliated with or endorsed by MakeMyTrip.</p>
+  <section class="page">
+    <h1>Will they honour it: a supplier scorecard for hotel and holiday failures at MakeMyTrip</h1>
+    <p class="sub">An independent project on MakeMyTrip by Aditya Gupta, B.Tech, NSUT. Synthetic data shaped to public reviews; not MakeMyTrip's numbers. Not affiliated with or endorsed by MakeMyTrip.</p>
+
+    <h2>The question</h2>
+    <p>Which hotels, homestays and holiday vendors fail to honour prepaid bookings, and which should the supplier-quality
+    team review before the next family arrives?</p>
+    <p class="big">4.7×<small>The worst decile of suppliers has 122.3 honouring failures per 1,000 bookings. The median supplier has 26.0. Synthetic sample, suppliers with 50 or more bookings.</small></p>
+
+    <h2>Why it matters</h2>
+    <p>Public reviews from late 2026 describe the same failure at different suppliers
+    (<a href="https://uk.trustpilot.com/review/www.makemytrip.com">uk.trustpilot.com</a>,
+    <a href="https://ie.trustpilot.com/review/www.makemytrip.com">ie.trustpilot.com</a>,
+    <a href="https://nz.trustpilot.com/review/www.makemytrip.com">nz.trustpilot.com</a>,
+    <a href="https://ca.trustpilot.com/review/www.makemytrip.com?page=5">ca.trustpilot.com</a>, via RESEARCH.md):</p>
+    <ul>
+      <li>3 Dec 2026: a hotel refused the room; staff said the payment had not been transferred.</li>
+      <li>2 Dec 2026: a paid homestay was swapped for another one, and Rs500 more was demanded.</li>
+      <li>10 Dec 2026: a dirty room with cockroaches; the next-day refund was denied as non-refundable.</li>
+      <li>29 Nov to 1 Dec, 11 to 15 Nov and 28 Oct 2026 packages: rooms below what was sold, a vehicle failure, an unlivable
+        Coorg property, driver and tour-manager failures, and a Rs4,500 partial refund instead of a fix.</li>
+    </ul>
+    <p>MakeMyTrip's recent launches (AI hotel recommendations, loyalty, new package supply, Jul to Sep 2026) address
+    discovery. I found no release about check-in honouring, payout-to-property visibility or on-trip escalation.</p>
+
+    <h2>Who uses the answer</h2>
+    <p>The hotels and holidays supplier-quality lead, with the on-trip escalation team and payments. They meet weekly
+    and decide which suppliers go to review: release the payout before check-in, reconfirm the stay the evening before,
+    hold a backup room, or review the contract. The score flags review. It never delists on its own.</p>
+  </section>
+
+  <section class="page">
+    <h2>Data source</h2>
+    <p>The live sources were closed on 27 Dec 2026: Trustpilot and the App Store feed are disallowed by robots.txt, and
+    ConsumerAffairs refused requests. So the data is synthetic (<code>generate_dataset.py</code>, fixed seed 42), shaped
+    to the dated cases above:</p>
+    <table>
+      <tr><th>Table</th><th class="n">Rows</th><th>What a row is</th></tr>
+      <tr><td>suppliers</td><td class="n">400</td><td>A hotel, homestay or holiday vendor: type, city, months listed</td></tr>
+      <tr><td>bookings</td><td class="n">30,000</td><td>A prepaid stay or package, check-ins 1 Jul to 15 Dec 2026, with payout timing and 90-day rebooking</td></tr>
+      <tr><td>incidents</td><td class="n">1,310</td><td>A check-in or on-trip failure: type, fixed on the trip or not, refund, relocation cost</td></tr>
+    </table>
+    <p>Every rate is my assumption: base failure chances by supplier type, a long tail of chronic offenders, a sixfold
+    higher denial chance when the property is paid after check-in, and a lower rebooking rate after a failure. The
+    reviews show these failures happen; they do not show how often.</p>
+
+    <h2>Method</h2>
+    <ol>
+      <li><b>Definition.</b> An honouring failure is a check-in denial, a room or property not as booked, or any on-trip
+        escalation not fixed before the guest left.</li>
+      <li><b>SQL on Neon Postgres</b> (<code>sql/queries.sql</code>, 9 queries): the booking to incident join, a supplier
+        scorecard with RANK within type, NTILE deciles with running failure share, payout timing buckets, escalation ageing,
+        a monthly trend with LAG and a running total, and cost of failure with repeat bookings lost.</li>
+      <li><b>Guardrail.</b> A supplier needs 50 or more bookings to be ranked, so a small property is not judged on a handful of stays.</li>
+      <li><b>Model</b> (<code>model/risk.py</code>): a logistic regression for "will this supplier's next booking fail".
+        Time split: supplier history from Jul to Sep, train on 6,174 October check-ins, test on 9,775 November and December
+        check-ins. Baseline: the supplier's own smoothed past failure rate. The model adds payout timing, supplier type,
+        booking volume and tenure.</li>
+      <li><b>Prototype</b> (<code>app/index.html</code>): the review queue with filters for supplier type, the minimum
+        bookings and the share sent to review, beside the booking page a family sees.</li>
+    </ol>
+    <p class="note">Three test scenarios in <code>tests/test_project.py</code>: a 12-booking supplier with 3 denials is never
+    ranked; a sample with no failures gives an empty queue; paying every property before check-in cuts check-in denials from 220 to 72.</p>
+  </section>
+
+  <section class="page">
+    <h2>Finding 1: failures are concentrated in a few suppliers</h2>
+    <img src="chart_deciles.png" alt="Failures per 1,000 bookings by supplier decile, D1 at 122.3 down to D10 at 0">
+    <p>The worst decile (13 suppliers, 1,063 bookings, 3.5% of the sample) causes 18.8% of the failures among ranked
+    suppliers. The worst three deciles cause 59.0%. A queue of 13 to 26 suppliers is small enough for a weekly review.</p>
+
+    <h2>Finding 2: paying the property late drives check-in denials</h2>
+    <img src="chart_payout.png" alt="Check-in denials per 1,000 stays: 5.1 when paid 24 hours or more before, 3.2 when paid 0 to 24 hours before, 35.6 when paid after check-in">
+    <p>Stays where the property was paid after the guest arrived have 35.6 denials per 1,000, against 5.1 when it was
+    paid a day or more before: about 7 times. In the model, paying after check-in multiplies the odds of any honouring
+    failure by 2.6. This effect is built into the synthetic data as an assumption, taken from the 3 Dec review. The real
+    number needs MakeMyTrip's payout logs.</p>
+  </section>
+
+  <section class="page">
+    <h2>Finding 3: most failures are not fixed on the trip, and that costs repeat bookings</h2>
+    <table>
+      <tr><th>Outcome</th><th class="n">Bookings</th><th class="n">Average refund</th><th class="n">Average relocation</th><th class="n">Rebooked in 90 days</th><th class="n">Repeat bookings lost</th></tr>
+      <tr><td>No incident</td><td class="n">28,690</td><td class="n">₹0</td><td class="n">None</td><td class="n">28.0%</td><td class="n">0</td></tr>
+      <tr><td>Fixed on the trip</td><td class="n">615</td><td class="n">₹0</td><td class="n">₹5,676</td><td class="n">19.5%</td><td class="n">52</td></tr>
+      <tr><td>Refunded after the trip</td><td class="n">695</td><td class="n">₹7,313</td><td class="n">None</td><td class="n">8.6%</td><td class="n">135</td></tr>
+    </table>
+    <p>Only 35.0% of check-in denials and 45.3% of mismatches are fixed on the trip. A case refunded after the trip takes a
+    median of about 23 days to close. A relocation costs less than the average refund and keeps more than twice as many
+    families booking again (19.5% against 8.6%).</p>
+
+    <h2>Finding 4: the model helps a little; the actionable part is payout timing</h2>
+    <table>
+      <tr><th>Test set: 9,775 Nov and Dec check-ins, 316 failures</th><th class="n">Past rate alone</th><th class="n">Logistic model</th></tr>
+      <tr><td>AUC</td><td class="n">0.672</td><td class="n">0.686</td></tr>
+      <tr><td>Failures in the riskiest 10% of bookings</td><td class="n">25.0%</td><td class="n">25.9%</td></tr>
+    </table>
+    <p>The supplier's own record does most of the work, so the first version ships as a plain scorecard. The model earns
+    its place on two jobs: it scores the 270 suppliers below the 50-booking minimum (they hold 25% of bookings and 27% of
+    failures), and it shows the team what paying on time is worth for a given supplier.</p>
+  </section>
+
+  <section class="page">
+    <h2>Recommendation</h2>
+    <ol>
+      <li><b>Weekly review queue of the worst 10% of ranked suppliers</b> (owner: hotels and holidays supplier quality).
+        Actions per supplier: release payout before check-in, reconfirm and hold a backup, or review on-trip escalation.
+        Expected: in this sample, the queue covers 13.8% of all failures from 3.5% of bookings.
+        Test: shadow mode for four weeks, then compare failures per 1,000 at queued suppliers against similar suppliers not yet queued.</li>
+      <li><b>Pay every queued property at least 24 hours before check-in</b> (owner: payments). Expected: denials at those
+        suppliers fall toward the 5.1 per 1,000 of on-time stays. Test: an A/B split of queued suppliers by payout timing,
+        decision rule: ship if denials per 1,000 fall and refunds do not rise.</li>
+      <li><b>Evening-before reconfirmation with a held backup room</b> (owner: on-trip CX). Expected: more failures fixed
+        before the family travels instead of refunded after. Success metric: the share fixed on the trip.
+        Guardrail: relocation cost per booking, about ₹7.4 lakh in this sample for the worst decile's 130 failures.</li>
+    </ol>
+    <p><b>Trade-off.</b> In thin destinations, tightening supply can raise prices. The queue therefore leads to review and
+    relocation cover, not removal, and a supplier gets a chance to respond before any contract change.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Synthetic data. The size of every effect, including the payout effect, is my assumption; the reviews prove the failures exist, not their rates.</li>
+      <li>One failure per booking at most, and no customer IDs, so repeat behaviour is a simple 90-day flag.</li>
+      <li>Ranking needs 50 bookings, which leaves 270 small suppliers unranked; the model's watch list covers them only roughly.</li>
+      <li>No complaint text, so failure types are given, not classified. A text classifier is the next step.</li>
+    </ul>
+    <p class="note">Every number in this report comes from <code>sql/queries.sql</code> and <code>model/risk.py</code> run on the sample. Reproduce: <code>python generate_dataset.py</code>, <code>python helpers.py</code>, <code>python -m pytest -q</code>.</p>
+  </section>
 </body>
 </html>

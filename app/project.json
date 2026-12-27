@@ -1,0 +1,28 @@
+{
+  "track": "data",
+  "teardown": "phone",
+  "dataSource": {
+    "kind": "synthetic",
+    "urls": [],
+    "why": "Synthetic bookings and supplier failures: on 2026-12-27 the App Store review feed and Trustpilot were disallowed by robots.txt, and ConsumerAffairs refused requests (403)."
+  },
+  "title": "Catch the hotels and holiday vendors that won't honour a prepaid booking, before the family arrives",
+  "summary": "MakeMyTrip customers report prepaid hotels refusing the room because the payment had not reached the property, homestays swapped on arrival, and package vendors who don't turn up, with a partial refund offered instead of a fix. I built a supplier honouring scorecard on 30,000 synthetic bookings: SQL, a logistic-regression next-booking risk score and a review queue. The worst decile of suppliers fails 122.3 times per 1,000 bookings, 4.7 times the median supplier.",
+  "pitch": "I built a supplier scorecard for MakeMyTrip hotels and holidays: in a synthetic sample, the worst 10% of suppliers fail families 4.7 times as often as the median one, and late payouts drive check-in denials.",
+  "headlineMetric": "Honouring failures per 1,000 bookings: worst decile 122.3 vs median supplier 26.0 (4.7×)",
+  "skills": [
+    "SQL",
+    "Python",
+    "Machine learning (logistic regression)",
+    "Tableau",
+    "Business analysis",
+    "Customer empathy",
+    "Product thinking"
+  ],
+  "intro": {
+    "problem": "Families arrive at prepaid hotels, homestays and package trips that refuse or swap the booking, and support offers a partial refund after the trip instead of a fix.",
+    "evidence": "Dated Trustpilot reviews from Oct to Dec 2026: a hotel that said the payment had not been transferred, a homestay swapped plus Rs500 demanded, and package vendors who failed mid-trip.",
+    "solution": "A supplier scorecard that ranks properties and vendors by failures per 1,000 bookings, sends the worst to a review queue, and pays and reconfirms them the evening before.",
+    "tryFirst": "Tap \"See tonight's check\" on the booking page, then flip to the MakeMyTrip team view."
+  }
+}

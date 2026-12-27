@@ -1,0 +1,13 @@
+metric,value
+train_bookings,6174.0
+test_bookings,9775.0
+test_failures,316.0
+auc_baseline,0.6717
+auc_model,0.686
+top10_capture_baseline,0.25
+top10_capture_model,0.2595
+odds_paid_after_checkin,2.5633
+headline_suppliers,130.0
+headline_worst_decile_per_1000,122.2954
+headline_median_per_1000,25.9745
+headline_ratio,4.7083
